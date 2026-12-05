@@ -47,20 +47,87 @@ Personne 3 needs the whole `vision/` folder, especially:
 
 Personne 3 does **not** need to run `test_yolo.py`, `test_image.py`, or use Personne 4's private test photographs in the camera application. Those are development tests. The model file must remain at `vision/models/yolo26n.pt`, because `load_model()` looks for it there.
 
-### Getting the folder from GitHub
+### Repository folders and ownership
 
-Personne 4 develops this module on `feature/vision-dashboard`. The `vision/` folder will appear in `main` only after the changes are merged.
+The shared repository already contains a top-level folder named `robot/`. **Use this existing folder; do not create separate top-level `camera/` or `navigation/` folders.** Because Personne 2 and Personne 3 work with different hardware, keep their source code in separate subfolders inside `robot/`:
 
-Recommended workflow: Personne 4 opens a Pull Request from `feature/vision-dashboard` into `main`. After it is merged, Personne 3 updates their own branch (replace `feature/camera` if the team uses another branch name):
+```text
+robot-surveillance/
+├── robot/                       # Existing folder — do not recreate it
+│   ├── esp32/                   # Personne 2: ESP32, ultrasonic sensors and navigation
+│   └── camera/                  # Personne 3: Raspberry Pi and Picamera2 application
+├── vision/                      # Personne 4: pretrained human-detection module
+│   ├── models/
+│   ├── detector.py
+│   └── ...
+├── web/                         # Personne 5: dashboard, Flask API and SQLite
+├── hardware/                    # Personne 1: hardware notes, wiring and assembly documentation
+├── README.md
+└── .gitignore
+```
+
+Create `robot/esp32/` and `robot/camera/` **inside the existing `robot/` folder** if they do not already exist. Do not create new top-level `esp32/`, `camera/`, or `navigation/` folders. Each member must avoid overwriting the other member's files.
+
+**Important:** Personne 3's Picamera2 source code belongs in `robot/camera/`, not inside `vision/`. The `vision/` folder remains the reusable AI module that the camera application imports. Personne 2's ESP32 firmware and related code belong in `robot/esp32/`.
+
+### Getting the repository and your camera code into it
+
+If you have already developed the camera program in a local folder and have not cloned the shared repository, do not delete or overwrite your current working folder. Keep it as a backup and use this safe procedure:
+
+1. Clone the shared repository into a **new, separate folder** (on the Raspberry Pi if that is where you develop and test the Picamera2 code, or on your development computer if appropriate):
+
+```bash
+git clone https://github.com/YassineElmenani/robot-surveillance.git
+cd robot-surveillance
+```
+
+2. Create your own development branch from the latest `main`:
+
+```bash
+git switch -c feature/camera
+```
+
+3. Bring the existing vision module into your camera branch. Personne 4's work is currently published on `feature/vision-dashboard`; it does **not** need to be merged into `main` first:
 
 ```bash
 git fetch origin
-git switch feature/camera
-git pull origin feature/camera
-git merge origin/main
+git merge origin/feature/vision-dashboard
 ```
 
-Then confirm that `vision/detector.py` and `vision/models/yolo26n.pt` exist. If the Pull Request has not yet been merged, ask Personne 4 before copying or importing the module.
+If Git reports conflicts, stop and ask for help rather than choosing or deleting files blindly.
+
+4. Open the existing `robot/` folder and create/open its `camera/` subfolder. **Do not create a new top-level `camera/` folder.**
+
+5. Copy your existing camera application's **source code and required project files** from your old local folder into `robot/camera/`. Preserve your existing working camera code structure where possible. Do not copy the old `.git/` directory, virtual environment (`.venv/`), `__pycache__/`, temporary logs, or secrets such as `.env` files. Do not overwrite anything in `robot/esp32/`; that belongs to Personne 2.
+
+6. Confirm the shared repository contains the existing `robot/` folder with separate hardware subfolders, plus the Vision module:
+
+```text
+robot-surveillance/
+├── robot/
+│   ├── esp32/          # Personne 2
+│   └── camera/         # Your Picamera2 application
+└── vision/             # Personne 4's reusable detection module
+```
+
+7. Test that your camera still captures an image before adding AI. Then integrate the functions described below into the existing camera code. Do not replace the working camera application with the example snippets in this README.
+
+8. Save and publish your camera work on your own branch:
+
+```bash
+git status
+git add robot/camera/
+git commit -m "Add Raspberry Pi camera module"
+git push -u origin feature/camera
+```
+
+If `feature/camera` already exists remotely, switch to that branch and pull its latest changes instead of creating it again. If your existing camera project already has its own Git history, do not copy its `.git/` folder into the shared repository; ask the team before combining histories.
+
+After the camera branch is pushed, create a Pull Request from `feature/camera` into `main` when the team is ready to review it. Keep development on your own branch until then.
+
+### What to do if the camera code is already in a cloned repository
+
+If you have already cloned `robot-surveillance`, do not clone it again. Open that repository, create/switch to `feature/camera`, fetch and merge `origin/feature/vision-dashboard` as shown above, then put your camera source code in `robot/camera/`, inside the existing `robot/` folder. Do not create a separate top-level `camera/` folder.
 
 ## 3. The four functions in `detector.py`
 
@@ -124,7 +191,7 @@ This is an example of where to connect the module. **Do not replace Personne 3's
 
 ### A. Import the module
 
-Run the camera application from the repository root so Python can find the `vision` package.
+Run the camera application from the repository root so Python can find the `vision` package. The shared project keeps robot code inside `robot/`, with the camera application under `robot/camera/`. Keep Personne 3's existing working entry point and document its launch command. Run it from the repository root (or otherwise ensure the repository root is on Python's import path) so it can import `vision.detector`. Do not rename or replace working camera code just to match an example filename.
 
 ```python
 import cv2
@@ -278,7 +345,9 @@ This test uses a synthetic image and does not need the camera or private test ph
 
 ## 9. Personne 3's integration checklist
 
-- [ ] Obtain the latest repository changes containing `vision/`.
+- [ ] Clone the shared repository (or open the existing clone) and work on `feature/camera`.
+- [ ] Put the Picamera2 camera-acquisition code in `robot/camera/`, inside the existing `robot/` folder; do not create a separate top-level `camera/` folder.
+- [ ] Obtain `vision/` by fetching and merging `origin/feature/vision-dashboard` into `feature/camera`.
 - [ ] Confirm `vision/models/yolo26n.pt` exists.
 - [ ] Record Raspberry Pi OS, architecture and Python version.
 - [ ] Install compatible dependencies without breaking Picamera2.
@@ -309,3 +378,26 @@ This test uses a synthetic image and does not need the camera or private test ph
 - [Ultralytics — Prediction inputs and results](https://docs.ultralytics.com/modes/predict)
 - [Raspberry Pi — Picamera2 and camera software](https://www.raspberrypi.com/documentation/accessories/camera-software.html)
 - [Raspberry Pi — Python virtual environments](https://www.raspberrypi.com/documentation/computers/os.html)
+
+
+## Note: Personnes 2 and 3 share the existing `robot/` folder
+
+The repository's existing `robot/` directory is shared by the navigation and camera parts, but each member has a separate subfolder:
+
+- Personne 2 adds and maintains ESP32 firmware and ultrasonic/navigation-related files in `robot/esp32/`.
+- Personne 3 adds and maintains Raspberry Pi/Picamera2 acquisition code in `robot/camera/`.
+- Personne 3 imports the AI functions from the separate `vision/` package. Do not copy `detector.py` or the model into `robot/`; keep one source of truth in `vision/`.
+
+Because Personnes 2 and 3 work on separate branches, each should commit only their own changed files. Before pushing, inspect `git status` and stage the specific files they changed where possible.
+
+## 11. Branch workflow for camera integration
+
+Personne 4's `feature/vision-dashboard` branch contains the `vision/` module. Personne 3 can bring those changes directly into `feature/camera` with `git fetch origin` followed by `git merge origin/feature/vision-dashboard`. This does **not** merge anything into `main`.
+
+Keep the branches separate during development:
+
+- `feature/vision-dashboard`: Personne 4's vision module and Personne 5's dashboard work.
+- `feature/camera`: Personne 3's camera application and its integration with `vision/`.
+- `main`: the shared stable version, updated through reviewed Pull Requests when modules are ready.
+
+Do not merge into `main` merely to make the vision module available to Personne 3. Integrate the vision branch into the camera branch first; merge camera work into `main` when the team agrees it is ready.
