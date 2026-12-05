@@ -44,3 +44,7 @@ runs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Vision test images and generated results
+vision/tests/*.jpg
+

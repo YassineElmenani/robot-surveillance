@@ -1,24 +1,18 @@
-import cv2
-from pathlib import Path
+
+import numpy as np
 
 from vision.detector import (
     draw_detections,
     get_detection_status
 )
 
-# Load test image
-image_path = Path(__file__).parent / "sample_screen.jpg"
-image = cv2.imread(str(image_path))
 
-if image is None:
-    raise FileNotFoundError("Could not load test image!")
-
-# Test 1: Person detected
+# Test 1: Human detection status
 person_detections = [
     {
         "class": "person",
         "confidence": 0.87,
-        "bbox": [130, 80, 460, 330]
+        "bbox": [100, 80, 300, 400]
     }
 ]
 
@@ -27,7 +21,8 @@ status = get_detection_status(person_detections)
 assert status == "HUMAN_DETECTED"
 print("Test 1 passed: HUMAN_DETECTED")
 
-# Test 2: No person detected
+
+# Test 2: No human detected
 no_detections = []
 
 status = get_detection_status(no_detections)
@@ -35,15 +30,18 @@ status = get_detection_status(no_detections)
 assert status == "NO_HUMAN"
 print("Test 2 passed: NO_HUMAN")
 
-# Test 3: Bounding box visualization
+
+# Test 3: Draw bounding boxes
+# Generate a synthetic black image (480x640 pixels)
+image = np.zeros((480, 640, 3), dtype=np.uint8)
+
 annotated = draw_detections(image, person_detections)
 
 assert annotated is not None
 assert annotated.shape == image.shape
-
-output_path = Path(__file__).parent / "test_result.jpg"
-cv2.imwrite(str(output_path), annotated)
+assert np.any(annotated != image)
 
 print("Test 3 passed: Bounding box visualization")
+
 
 print("\nAll tests passed!")
