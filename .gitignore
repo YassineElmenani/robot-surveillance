@@ -48,3 +48,7 @@ desktop.ini
 # Vision test images and generated results
 vision/tests/*.jpg
 
+# Dashboard runtime data
+dashboard/instance/
+dashboard/captures/*
+!dashboard/captures/.gitkeep

@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Robot Surveillance Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <div>
+            <h1>Robot Surveillance</h1>
+            <p>Autonomous monitoring system</p>
+        </div>
+
+        <span class="system-label" id="connectionStatus">
+    CHECKING CONNECTION
+       </span>
+    </header>
+    <div id="alertContainer" class="alert-container"
+     aria-live="polite"></div>
+    <main class="container">
+
+        <!-- Robot status -->
+        <section class="card">
+            <h2>Robot Status</h2>
+
+            <div class="status-content">
+                <span id="robotState" class="status-badge unknown">
+                    WAITING FOR DATA
+                </span>
+
+                <p id="robotUpdated">
+                    No status received yet
+                </p>
+            </div>
+        </section>
+
+
+        <!-- Latest detection -->
+        <section class="card">
+            <h2>Latest Human Detection</h2>
+
+            <div id="latestDetection">
+
+                <p id="emptySnapshot" class="empty-message">
+                    No human detection received yet.
+                </p>
+
+                <img id="latestSnapshot"
+                     class="latest-image"
+                     alt="Latest human detection snapshot"
+                     hidden>
+
+                <div id="latestInfo" hidden>
+                    <p>
+                        Confidence:
+                        <strong id="latestConfidence"></strong>
+                    </p>
+
+                    <p id="latestTime"></p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- Detection history -->
+        <section class="card">
+            <h2>Detection History</h2>
+
+            <div id="historyList">
+
+                <p class="empty-message">
+                    No detection events recorded yet.
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
