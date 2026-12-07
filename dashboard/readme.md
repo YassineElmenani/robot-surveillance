@@ -18,12 +18,7 @@ The idea for integration is that you keep your existing camera and YOLO code. Yo
 
 Before connecting anything to the Raspberry Pi, I suggest testing the backend on your own computer. This way, you can check that it works independently and understand what it expects.
 
-Clone the branch that contains the backend and dashboard:
 
-```bash
-git clone --branch feature/vision-dashboard https://github.com/YassineElmenani/robot-surveillance.git
-cd robot-surveillance
-```
 
 If you already cloned the repository, switch to the branch and get the latest version:
 
